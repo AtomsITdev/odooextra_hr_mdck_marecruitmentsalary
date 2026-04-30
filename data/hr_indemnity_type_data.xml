@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    
+    <record id="indemnity_transport" model="hr.indemnity.type">
+        <field name="name">Indemnité de transport</field>
+        <field name="sequence">1</field>
+    </record>
+    
+    <record id="indemnity_panier" model="hr.indemnity.type">
+        <field name="name">Indemnité de panier</field>
+        <field name="sequence">2</field>
+    </record>
+    
+    <record id="indemnity_logement" model="hr.indemnity.type">
+        <field name="name">Indemnité de logement</field>
+        <field name="sequence">3</field>
+    </record>
+    
+    <record id="indemnity_salissure" model="hr.indemnity.type">
+        <field name="name">Indemnité de salissure</field>
+        <field name="sequence">4</field>
+    </record>
+    
+    <record id="indemnity_froid" model="hr.indemnity.type">
+        <field name="name">Indemnité de froid</field>
+        <field name="sequence">5</field>
+    </record>
+    
+    <record id="indemnity_risque" model="hr.indemnity.type">
+        <field name="name">Indemnité de risque</field>
+        <field name="sequence">6</field>
+    </record>
+    
+    <record id="indemnity_nuit" model="hr.indemnity.type">
+        <field name="name">Indemnité de nuit</field>
+        <field name="sequence">7</field>
+    </record>
+    
+    <record id="indemnity_garde" model="hr.indemnity.type">
+        <field name="name">Indemnité de garde</field>
+        <field name="sequence">8</field>
+    </record>
+    
+    <record id="indemnity_astreinte" model="hr.indemnity.type">
+        <field name="name">Indemnité d'astreinte</field>
+        <field name="sequence">9</field>
+    </record>
+
+</odoo>

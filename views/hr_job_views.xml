@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_view_job_salary_budget" model="ir.actions.act_window">
+        <field name="name">Budget Salaires</field>
+        <field name="res_model">hr.applicant</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('job_id', '=', active_id), ('active', '=', True), ('stage_id.fold',
+            '=', False)]</field>
+        <field name="context">{'default_job_id': active_id, 'search_default_job_id': active_id}</field>
+    </record>
+
+    <!-- Button Box Stats -->
+    <record id="view_hr_job_form_salary_stats" model="ir.ui.view">
+        <field name="name">hr.job.form.salary.stats</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button"
+                    type="object"
+                    name="action_open_applicants_with_salary"
+                    icon="fa-users"
+                    invisible="applicant_count_active == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="applicant_count_active" widget="integer" />
+                        </span>
+                        <span class="o_stat_text">Active Candidates</span>
+                    </div>
+                </button>
+
+                <button class="oe_stat_button"
+                    type="action"
+                    name="%(action_view_job_salary_budget)d"
+                    icon="fa-money"
+                    invisible="total_cost == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="total_cost"
+                                widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}" />
+                        </span>
+                        <span class="o_stat_text">Total Cost</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Salary Structure Page -->
+    <record id="view_hr_job_form_salary_structure" model="ir.ui.view">
+        <field name="name">hr.job.form.salary.structure</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_job_survey" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Structure Salariale" name="salary_structure_ma"
+                    groups="hr_recruitment.group_hr_recruitment_user">
+                    <field name="company_currency_id" invisible="1" />
+                    <field name="budget_status" invisible="1" />
+
+                    <!-- Experience -->
+                    <group string="Profile">
+                        <field name="experience_years" />
+                    </group>
+
+                    <!-- Salary Structure -->
+                    <group string="Salary Structure">
+                        <group>
+                            <field name="salary_base" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}" />
+                        </group>
+                        <group>
+                        </group>
+                    </group>
+
+                    <!-- Indemnities -->
+                    <group string="Allowances">
+                        <field name="indemnity_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="indemnity_type_id" />
+                                <field name="amount" widget="monetary" />
+                                <field name="currency_id" column_invisible="1" />
+                            </list>
+                        </field>
+                    </group>
+
+                    <!-- Calculation Summary -->
+                    <group string="Calculation">
+                        <group>
+                            <label for="salary_base" string="Base Salary" />
+                            <div>
+                                <field name="salary_base" widget="monetary"
+                                    options="{'currency_field': 'company_currency_id'}" readonly="1"
+                                    class="oe_inline" />
+                            </div>
+
+                            <label for="total_indemnities" string="+ Total Allowances" />
+                            <div>
+                                <field name="total_indemnities" widget="monetary"
+                                    options="{'currency_field': 'company_currency_id'}" readonly="1"
+                                    class="oe_inline" />
+                            </div>
+
+                            <field name="sum_per_individual" readonly="1" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}" class="fw-bold" />
+                        </group>
+                        <group>
+                            <label for="sum_per_individual" string="Sum per Individual" />
+                            <div>
+                                <field name="sum_per_individual" widget="monetary"
+                                    options="{'currency_field': 'company_currency_id'}" readonly="1"
+                                    class="oe_inline" />
+                            </div>
+
+                            <label for="no_of_recruitment" string="× Number of Positions" />
+                            <div>
+                                <field name="no_of_recruitment" readonly="1" class="oe_inline" />
+                            </div>
+
+                            <field name="sum_per_position" readonly="1" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}"
+                                class="fw-bold text-primary" />
+                        </group>
+                    </group>
+
+                    <!-- Previsionnel Budget -->
+                    <group string="Budget">
+                        <group>
+                            <field name="budget_per_position" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}" />
+                            <field name="total_budget" readonly="1" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}" />
+                        </group>
+                        <group>
+                            <div class="alert alert-info" role="alert">
+                                <i class="fa fa-info-circle me-2" title="Information" />
+                                <span>Total Budget = Expected Salary × Number of Positions</span>
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- Budget Status Alert -->
+                    <div invisible="budget_status == 'no_budget' or applicant_count_active == 0">
+                        <div class="alert alert-success" role="alert"
+                            invisible="budget_status != 'ok'">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-check-circle fa-2x me-3" title="Succès" />
+                                <div>
+                                    <strong class="fs-5">Budget Respected</strong>
+                                    <p class="mb-0">Savings: <field name="budget_variance"
+                                            readonly="1" widget="monetary"
+                                            options="{'currency_field': 'company_currency_id'}"
+                                            class="oe_inline fw-bold" /></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-danger" role="alert"
+                            invisible="budget_status != 'warning'">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-exclamation-triangle fa-2x me-3" title="Attention" />
+                                <div>
+                                    <strong class="fs-5">Budget Exceeded!</strong>
+                                    <p class="mb-0">Excess: <field name="budget_variance"
+                                            readonly="1" widget="monetary"
+                                            options="{'currency_field': 'company_currency_id'}"
+                                            class="oe_inline fw-bold" /></p>
+                                    <p class="mb-0 mt-1"><i class="fa fa-lightbulb-o me-1"
+                                            title="Conseil" />Negotiate salaries to respect the
+                                        budget.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Applicant Statistics -->
+                    <group string="Active Candidates" invisible="applicant_count_active == 0">
+                        <div class="alert alert-success mb-3" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="fa fa-users fa-2x me-3" title="Candidats" />
+                                <div>
+                                    <strong class="fs-5">
+                                        <field name="applicant_count_active" class="oe_inline" />
+                                        active candidate(s) </strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <group string="Salaries">
+                            <field name="average_salary" readonly="1" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}"
+                                class="fw-bold text-primary" />
+                            <field name="total_brut" readonly="1" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}" />
+                        </group>
+
+                        <group string="Costs">
+                            <field name="total_net" readonly="1" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}"
+                                class="text-success" />
+                            <field name="total_cost" readonly="1" widget="monetary"
+                                options="{'currency_field': 'company_currency_id'}"
+                                class="fw-bold text-danger" />
+                        </group>
+                    </group>
+
+                    <!-- Empty State -->
+                    <group invisible="applicant_count_active > 0">
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fa fa-info-circle me-2" title="Information" />
+                            <strong>No active candidate with calculated salary</strong>
+                            <p class="mb-0 mt-2">Add candidates and enter their salary to view the
+                                budget.</p>
+                        </div>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- list View -->
+    <record id="view_hr_job_list_salary" model="ir.ui.view">
+        <field name="name">hr.job.list.salary</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_job_view_tree_inherit" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='application_count']" position="after">
+                <field name="applicant_count_active" optional="show" />
+                <field name="total_cost" sum="Total Budget" widget="monetary"
+                    options="{'currency_field': 'company_currency_id'}" optional="show" />
+                <field name="company_currency_id" column_invisible="1" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_hr_job_kanban_salary" model="ir.ui.view">
+        <field name="name">hr.job.kanban.salary</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr_recruitment.view_hr_job_kanban" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='kanban_boxes']" position="inside">
+                <div class="col-6"
+                    invisible="budget_status == 'no_budget' or applicant_count_active == 0">
+                    <div class="d-flex flex-column">
+                        <span class="text-muted small">Budget</span>
+                        <div invisible="budget_status != 'ok'">
+                            <strong class="text-success"> +<field name="budget_variance"
+                                    widget="monetary"
+                                    options="{'currency_field': 'company_currency_id'}" />
+                            </strong>
+                        </div>
+                        <div invisible="budget_status != 'warning'">
+                            <strong class="text-danger">
+                                <field name="budget_variance" widget="monetary"
+                                    options="{'currency_field': 'company_currency_id'}" />
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//field[@name='alias_email']" position="after">
+                <field name="company_currency_id" />
+                <field name="budget_variance" />
+                <field name="budget_status" />
+                <field name="applicant_count_active" />
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_hr_indemnity_type_list" model="ir.ui.view">
+        <field name="name">hr.indemnity.type.list</field>
+        <field name="model">hr.indemnity.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="active" widget="boolean_toggle" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hr_indemnity_type" model="ir.actions.act_window">
+        <field name="name">Types d'Indemnités</field>
+        <field name="res_model">hr.indemnity.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_hr_indemnity_type"
+        name="Types d'Indemnités"
+        parent="hr_recruitment.menu_hr_recruitment_config_jobs"
+        action="action_hr_indemnity_type"
+        sequence="3" />
+
+</odoo>

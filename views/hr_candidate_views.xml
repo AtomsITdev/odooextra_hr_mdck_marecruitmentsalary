@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extend candidate form view to add experience field -->
+    <record id="view_hr_candidate_form_experience" model="ir.ui.view">
+        <field name="name">hr.candidate.form.experience</field>
+        <field name="model">hr.candidate</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_candidate_view_form" />
+        <field name="arch" type="xml">
+
+            <!-- Add experience_years after type_id in the form -->
+            <xpath expr="//field[@name='type_id']" position="after">
+                <field name="experience_years" />
+                <!-- <field name="birthdate" /> -->
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Extend candidate list view to add experience field -->
+    <record id="view_hr_candidate_list_experience" model="ir.ui.view">
+        <field name="name">hr.candidate.list.experience</field>
+        <field name="model">hr.candidate</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_candidate_view_tree" />
+        <field name="arch" type="xml">
+
+            <!-- Add experience_years as optional field after type_id -->
+            <xpath expr="//field[@name='type_id']" position="after">
+                <field name="experience_years" optional="show" />
+                <field name="birthdate" optional="hide" />
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Extend candidate kanban view to display experience -->
+    <record id="view_hr_candidate_kanban_experience" model="ir.ui.view">
+        <field name="name">hr.candidate.kanban.experience</field>
+        <field name="model">hr.candidate</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_candidate_view_kanban" />
+        <field name="arch" type="xml">
+
+            <!-- Add experience_years field in kanban card -->
+            <xpath expr="//field[@name='categ_ids']" position="after">
+                <div class="text-muted" invisible="experience_years == 0">
+                    <i class="fa fa-briefcase" role="img" aria-label="Experience" title="Experience" />
+                    <field
+                        name="experience_years" class="badge text-bg-info text-white" /> years </div>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Add experience_years to search filters -->
+    <record id="view_hr_candidate_search_experience" model="ir.ui.view">
+        <field name="name">hr.candidate.search.experience</field>
+        <field name="model">hr.candidate</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_candidate_view_search" />
+        <field name="arch" type="xml">
+
+            <!-- Add experience_years as searchable field -->
+            <xpath expr="//field[@name='linkedin_profile']" position="after">
+                <field name="experience_years" />
+                <!-- <field name="birthdate" /> -->
+            </xpath>
+
+            <!-- Add group by experience ranges -->
+            <xpath expr="//filter[@name='group_by_manager']" position="after">
+                <filter string="Experience Level" name="group_by_experience" domain="[]"
+                    context="{'group_by': 'experience_years'}" />
+            </xpath>
+
+            <!-- Add filter for experience ranges -->
+            <xpath expr="//filter[@name='directly_available']" position="after">
+                <separator />
+                <filter string="Experienced (3+ years)" name="experienced"
+                    domain="[('experience_years', '&gt;=', 3)]" />
+                <separator />
+                <filter string="Junior (0-2 years)" name="junior"
+                    domain="[('experience_years', '&lt;=', 2)]" />
+                <filter string="Mid-Level (3-5 years)" name="mid_level"
+                    domain="[('experience_years', '&gt;=', 3), ('experience_years', '&lt;=', 5)]" />
+                <filter string="Senior (6-10 years)" name="senior"
+                    domain="[('experience_years', '&gt;=', 6), ('experience_years', '&lt;=', 10)]" />
+                <filter string="Expert (10+ years)" name="expert"
+                    domain="[('experience_years', '&gt;', 10)]" />
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

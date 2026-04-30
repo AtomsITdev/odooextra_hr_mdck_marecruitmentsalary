@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend applicant form view -->
+    <record id="view_applicant_form_salary_ma" model="ir.ui.view">
+        <field name="name">hr.applicant.form.salary.ma</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form" />
+        <field name="arch" type="xml">
+
+
+            <xpath expr="//field[@name='type_id']" position="before">
+                <field name="birthdate" />
+                <field name="experience_years" />
+            </xpath>
+
+            <!-- Add Moroccan salary calculation after Salary Package group -->
+            <xpath expr="//group[@name='recruitment_contract']" position="after">
+                <group string="Morocco Salary Calculation">
+                    <group>
+                        <field name="salary_base" widget="monetary"
+                            options="{'currency_field': 'currency_id'}" />
+                        <field name="indemnite" widget="monetary"
+                            options="{'currency_field': 'currency_id'}" />
+                        <field name="marital" />
+                        <field name="children" />
+                    </group>
+                    <group>
+                        <field name="salary_brut" readonly="1" widget="monetary"
+                            options="{'currency_field': 'currency_id'}" />
+                        <field name="salary_net" readonly="1" widget="monetary"
+                            options="{'currency_field': 'currency_id'}" decoration-info="True"
+                            decoration-bf="True" />
+                        <field name="total_cost" readonly="1" widget="monetary"
+                            options="{'currency_field': 'currency_id'}" decoration-warning="True"
+                            decoration-bf="True" />
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- Add currency field -->
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="currency_id" invisible="1" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Update tree view -->
+    <record id="view_applicant_tree_salary_ma" model="ir.ui.view">
+        <field name="name">hr.applicant.tree.salary.ma</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.crm_case_tree_view_job" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='salary_expected']" position="after">
+                <field name="experience_years" optional="show" />
+                <field name="birthdate" optional="hide" />
+                <field name="salary_brut" optional="hide" />
+                <field name="total_cost" optional="hide" />
+                <field name="currency_id" column_invisible="1" />
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

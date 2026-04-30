@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_applicant_salary_line_user,hr.applicant.salary.line.user,model_hr_applicant_salary_line,hr_recruitment.group_hr_recruitment_user,1,1,1,1
+access_applicant_salary_line_manager,hr.applicant.salary.line.manager,model_hr_applicant_salary_line,hr_recruitment.group_hr_recruitment_manager,1,1,1,1
+access_hr_indemnity_type_user,hr.indemnity.type.user,model_hr_indemnity_type,hr_recruitment.group_hr_recruitment_user,1,1,1,0
+access_hr_indemnity_type_manager,hr.indemnity.type.manager,model_hr_indemnity_type,hr_recruitment.group_hr_recruitment_manager,1,1,1,1
+access_hr_job_indemnity_user,hr.job.indemnity.user,model_hr_job_indemnity,hr_recruitment.group_hr_recruitment_user,1,1,1,1
+access_hr_job_indemnity_manager,hr.job.indemnity.manager,model_hr_job_indemnity,hr_recruitment.group_hr_recruitment_manager,1,1,1,1
